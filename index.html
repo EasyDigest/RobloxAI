@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ultimate Influencer Apology Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Playfair+Display:ital,wght@1,400;1,600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ----------  RESET / BASE  ---------- */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-0: #0a0a0f;
+      --bg-1: #11131a;
+      --bg-2: #181b25;
+      --bg-3: #20243033;
+      --border: #2a2f3d;
+      --text: #e6e8ef;
+      --text-dim: #9097a8;
+      --text-faint: #5b6173;
+      --neon: #00ffd1;
+      --neon-2: #7a5cff;
+      --neon-pink: #ff4fa3;
+      --shadow-neon: 0 0 24px rgba(0, 255, 209, 0.45),
+        0 0 60px rgba(0, 255, 209, 0.25);
+      --radius: 14px;
+      --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(
+          1200px 800px at 80% -10%,
+          rgba(122, 92, 255, 0.18),
+          transparent 60%
+        ),
+        radial-gradient(
+          1000px 700px at -10% 110%,
+          rgba(0, 255, 209, 0.12),
+          transparent 60%
+        ),
+        var(--bg-0);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle animated grid in background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(
+          rgba(255, 255, 255, 0.025) 1px,
+          transparent 1px
+        ),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ----------  LAYOUT  ---------- */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 80px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: opacity var(--transition), filter var(--transition),
+        transform var(--transition);
+    }
+
+    .app.is-hidden {
+      opacity: 0;
+      filter: blur(8px) saturate(0.6);
+      transform: scale(0.98);
+      pointer-events: none;
+    }
+
+    /* ----------  HEADER  ---------- */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.02);
+      backdrop-filter: blur(8px);
+    }
+
+    .badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 12px var(--neon);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    h1.title {
+      margin-top: 24px;
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #c8cad4 60%,
+        #8a90a3 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    h1.title .accent {
+      background: linear-gradient(135deg, var(--neon) 0%, var(--neon-2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-style: italic;
+      font-family: "Playfair Display", serif;
+      font-weight: 600;
+    }
+
+    p.subtitle {
+      margin-top: 18px;
+      font-size: clamp(15px, 1.6vw, 17px);
+      color: var(--text-dim);
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    /* ----------  CARD / FORM  ---------- */
+    .card {
+      margin-top: 48px;
+      width: 100%;
+      padding: 32px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.04) 0%,
+        rgba(255, 255, 255, 0.015) 100%
+      );
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .label {
+      display: block;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 10px;
+    }
+
+    /* Custom-styled native select */
+    .select-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .select-wrap::after {
+      content: "";
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid var(--text-dim);
+      border-bottom: 2px solid var(--text-dim);
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+      transition: border-color var(--transition);
+    }
+
+    .select-wrap:hover::after {
+      border-color: var(--neon);
+    }
+
+    select.dropdown {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      width: 100%;
+      padding: 16px 48px 16px 18px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition),
+        background var(--transition);
+    }
+
+    select.dropdown:hover {
+      border-color: #3a4055;
+      background: #1d212d;
+    }
+
+    select.dropdown:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 4px rgba(0, 255, 209, 0.12);
+    }
+
+    select.dropdown option {
+      background: var(--bg-2);
+      color: var(--text);
+    }
+
+    /* ----------  BUTTON  ---------- */
+    .btn-generate {
+      margin-top: 28px;
+      width: 100%;
+      position: relative;
+      padding: 18px 28px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #06121a;
+      background: linear-gradient(135deg, var(--neon) 0%, #4cf2c9 100%);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      box-shadow: var(--shadow-neon);
+      transition: transform var(--transition), box-shadow var(--transition),
+        filter var(--transition);
+      overflow: hidden;
+    }
+
+    .btn-generate::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: linear-gradient(
+        135deg,
+        var(--neon),
+        var(--neon-2),
+        var(--neon-pink),
+        var(--neon)
+      );
+      background-size: 300% 300%;
+      z-index: -1;
+      filter: blur(14px);
+      opacity: 0.6;
+      animation: hueShift 6s linear infinite;
+    }
+
+    @keyframes hueShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+      box-shadow: 0 0 36px rgba(0, 255, 209, 0.6),
+        0 0 80px rgba(122, 92, 255, 0.35);
+    }
+
+    .btn-generate:active {
+      transform: translateY(0);
+      filter: brightness(0.95);
+    }
+
+    /* ----------  FOOTER  ---------- */
+    .footer-note {
+      margin-top: 36px;
+      font-size: 12px;
+      color: var(--text-faint);
+      letter-spacing: 0.04em;
+    }
+
+    /* ----------  DRAMA OVERLAY  ---------- */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      background: radial-gradient(
+          1000px 700px at 50% 0%,
+          rgba(122, 92, 255, 0.18),
+          transparent 60%
+        ),
+        rgba(8, 9, 14, 0.75);
+      backdrop-filter: blur(22px) saturate(0.5) brightness(0.85);
+      -webkit-backdrop-filter: blur(22px) saturate(0.5) brightness(0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+
+    .overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Faint scanline overlay for the "sad apology video" vibe */
+    .overlay::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      mix-blend-mode: overlay;
+    }
+
+    .drama {
+      position: relative;
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      padding: 40px;
+      background: linear-gradient(
+        180deg,
+        rgba(20, 22, 32, 0.85) 0%,
+        rgba(12, 14, 22, 0.85) 100%
+      );
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6),
+        0 0 60px rgba(122, 92, 255, 0.15) inset;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      transform: translateY(20px) scale(0.98);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.is-visible .drama {
+      transform: translateY(0) scale(1);
+    }
+
+    .drama-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .live-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--neon-pink);
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 79, 163, 0.4);
+      border-radius: 999px;
+      background: rgba(255, 79, 163, 0.08);
+    }
+
+    .live-tag .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+      animation: pulse 1.4s infinite;
+    }
+
+    .drama-title {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(22px, 3vw, 30px);
+      line-height: 1.2;
+      color: #f3f4f8;
+    }
+
+    .apology-box {
+      max-height: 50vh;
+      overflow-y: auto;
+      padding: 4px 6px 4px 0;
+      font-size: clamp(15px, 1.7vw, 17px);
+      line-height: 1.85;
+      color: #d6d9e3;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .apology-box::-webkit-scrollbar {
+      width: 8px;
+    }
+    .apology-box::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 8px;
+    }
+
+    .apology-box .cue {
+      color: var(--neon);
+      font-style: italic;
+      opacity: 0.9;
+    }
+
+    /* Blinking typewriter cursor */
+    .caret {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      vertical-align: -2px;
+      margin-left: 2px;
+      background: var(--neon);
+      box-shadow: 0 0 8px var(--neon);
+      animation: blink 1s steps(2, start) infinite;
+    }
+
+    .caret.is-hidden {
+      display: none;
+    }
+
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+
+    .drama-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+      padding-top: 22px;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform var(--transition), background var(--transition),
+        border-color var(--transition), color var(--transition);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.06);
+      border-color: #3a4055;
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      color: #06121a;
+      background: linear-gradient(135deg, var(--neon) 0%, #4cf2c9 100%);
+      border-color: transparent;
+      box-shadow: 0 0 20px rgba(0, 255, 209, 0.4);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4cf2c9 0%, var(--neon) 100%);
+      box-shadow: 0 0 28px rgba(0, 255, 209, 0.55);
+    }
+
+    .btn-ghost:hover {
+      color: var(--neon-pink);
+      border-color: rgba(255, 79, 163, 0.5);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 18px;
+      background: var(--bg-2);
+      border: 1px solid var(--neon);
+      color: var(--neon);
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 12px;
+      box-shadow: 0 0 24px rgba(0, 255, 209, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 200;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ----------  MOBILE  ---------- */
+    @media (max-width: 600px) {
+      .app {
+        padding: 56px 18px 32px;
+      }
+      .card {
+        padding: 22px;
+        margin-top: 36px;
+      }
+      .drama {
+        padding: 26px 22px;
+        border-radius: 18px;
+      }
+      .drama-actions {
+        justify-content: stretch;
+      }
+      .drama-actions .btn {
+        flex: 1;
+      }
+      .apology-box {
+        max-height: 55vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================  MAIN APP  ========================= -->
+  <main class="app" id="app">
+    <span class="badge">
+      <span class="dot"></span>
+      Drama Level: Maximum
+    </span>
+
+    <h1 class="title">
+      The Ultimate <span class="accent">Influencer</span><br />
+      Apology Generator
+    </h1>
+
+    <p class="subtitle">
+      Turn your tiniest, most embarrassing mistakes into a 3-paragraph,
+      Oscar-worthy on-camera apology. Lights, camera,&nbsp;regret.
+    </p>
+
+    <section class="card" aria-label="Apology generator">
+      <label class="label" for="sin-select">Select your unforgivable crime</label>
+      <div class="select-wrap">
+        <select id="sin-select" class="dropdown">
+          <option value="leftovers">I ate my roommate's leftovers</option>
+          <option value="text">I didn't reply to a text for 3 days</option>
+          <option value="birthday">I forgot my mom's birthday</option>
+          <option value="unfollow">I unfollowed someone on Instagram</option>
+          <option value="coding">I stayed up until 3 AM coding instead of sleeping</option>
+        </select>
+      </div>
+
+      <button id="generate-btn" class="btn-generate" type="button">
+        Generate My Apology
+      </button>
+
+      <p class="footer-note">
+        Warning: may cause uncontrollable eye-rolling in viewers.
+      </p>
+    </section>
+  </main>
+
+  <!-- =========================  DRAMA OVERLAY  ========================= -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="drama-title">
+    <article class="drama">
+      <header class="drama-header">
+        <span class="live-tag">
+          <span class="rec-dot"></span>
+          Recording • Take 1
+        </span>
+        <button class="btn btn-ghost" id="close-btn" type="button" aria-label="Start over">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7" />
+            <path d="M3 4v5h5" />
+          </svg>
+          Start Over
+        </button>
+      </header>
+
+      <h2 class="drama-title" id="drama-title">
+        Hey guys&hellip; I really need to address something.
+      </h2>
+
+      <div class="apology-box" id="apology-box" aria-live="polite">
+        <span id="apology-text"></span><span class="caret" id="caret"></span>
+      </div>
+
+      <div class="drama-actions">
+        <button class="btn" id="copy-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Copy to Clipboard
+        </button>
+        <button class="btn btn-primary" id="restart-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          New Apology
+        </button>
+      </div>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <!-- =========================  SCRIPT  ========================= -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* ---------- APOLOGY SCRIPTS ---------- */
+      const apologies = {
+        leftovers: [
+          "Hey guys. [sighs heavily] I've been sitting in front of this camera for what feels like hours now, trying to find the right words. The truth is, there are no right words. Last Tuesday, at approximately 11:47 PM, I walked into the kitchen of the apartment I share with my roommate, and I opened the fridge. And inside that fridge — that sacred, shared fridge — was a perfectly labeled, hand-written, Sharpie-marked container of pad thai. And reader… I ate it. [wipes away a fake tear] I ate every. single. noodle.",
+          "I want to be clear: I knew. I knew the second my fork hit that takeout box. I saw the label. I read the label. It said \"DO NOT TOUCH — Jamie.\" And in that moment, I made a choice. I chose chaos. I chose hunger. I chose to betray the one person who lets me borrow their oat milk without saying anything. [stares blankly at camera for 3 seconds] I have not slept since. Every time I close my eyes, I see those peanuts. Those crushed, beautiful peanuts. They haunt me.",
+          "To my roommate — if you're watching this, and I know you are, because you have notifications on for my account — I am so, so sorry. I am going to be taking a short break from the internet to do the inner work. I'm donating the equivalent of three (3) servings of pad thai to a local food bank. I am also entering a 30-day no-leftovers cleanse. [voice cracks] Please, if you're out there and you've ever wronged a roommate, just know: it's never too late to grow. [forced smile] I love you guys. Stay hungry. But, like, ethically."
+        ],
+        text: [
+          "Hi everyone. [long, shaky exhale] I'm coming to you today raw. Unfiltered. No ring light. Well — one ring light, but only because the lighting in here is genuinely tragic. As many of you have seen on Twitter, a screenshot has been circulating of a text message conversation in which I, allegedly… and by allegedly I mean confirmed… left someone on \"delivered\" for three (3) full days. [wipes away a fake tear] Three days. Seventy-two hours. I want to take accountability.",
+          "Here's what happened. The text came in. I saw the text. I opened the text. I said in my head, \"I will reply to this in five minutes when I am not in the middle of choosing a font for my dog's birthday invitation.\" And then, somehow, the universe folded in on itself. Time became a flat circle. [stares blankly at camera for 3 seconds] Suddenly it was Thursday and the message was buried under 47 Instagram DMs from people I went to middle school with. I am not making excuses. I'm just saying that the notifications panel is a war zone and nobody is talking about it.",
+          "To the person who texted me — you know who you are, and you deserve so much better. [voice cracks] You deserve a friend who replies in under four business hours. I have already begun therapy. I have downloaded a habit tracker. I have set a reminder titled \"BE A BETTER HUMAN\" that goes off every two hours. [forced sob] I'm going to be stepping away from my phone for the rest of the afternoon to reflect. Please, please, do not text me during this time. I will not see it. And honestly? That's the point."
+        ],
+        birthday: [
+          "Hey, fam. [sighs heavily] I really didn't want to make this video. I told my manager I didn't want to make this video. But I owe it to you, and more importantly, I owe it to the woman who carried me for nine months, drove me to soccer practice for twelve years, and once stayed up until 4 AM gluing sequins to a science fair volcano. Yesterday was her birthday. [wipes away a fake tear] And I… I forgot.",
+          "I want to walk you through the timeline, because transparency matters. At 8:14 AM yesterday, I posted a photo of my oat latte. At 10:32 AM, I filmed a Get Ready With Me. At 2:00 PM, I had a meeting about my upcoming candle launch. At no point — and I cannot stress this enough — at no point did I look at the date. [stares blankly at camera for 3 seconds] My mother. The woman who invented me. And I gave her oat latte content instead of a phone call.",
+          "Mom, if you're watching this — and I know you are, because you screenshot every single one of my posts and send them to Aunt Linda — I am so sorry. [voice cracks] I have ordered you flowers. I have ordered you a cake. I have ordered you a second cake in case the first cake is bad. I am flying home next weekend. I am also going to be donating to a charity that helps mothers, because they are, frankly, the original influencers. [forced smile] Love you, Mom. Please pick up when I call. [whispers] Please."
+        ],
+        unfollow: [
+          "Hi, my loves. [long, dramatic pause] I've been getting a lot of DMs, a lot of comments, even a few concerning emails from a PR firm I have never heard of, all asking the same thing: \"Did you unfollow her?\" And today, I am here, in front of this camera, with no makeup on — well, just a little tinted moisturizer and a brow gel and a lash lift from Tuesday — to confirm: yes. [wipes away a fake tear] I did. I unfollowed her on Instagram.",
+          "I want to be very clear that this was not a statement. This was not shade. This was not, as some have suggested, \"the beginning of a feud era.\" I was scrolling at 1 AM, my thumb slipped, and I tapped the button. And then I panicked. And then I refused to refollow because I thought that would be even MORE suspicious. [stares blankly at camera for 3 seconds] So I just… let it sit there. For four months. Like a coward. Like a small, blue-checkmarked coward.",
+          "To her — and you know who you are, queen — I am so sorry. [voice cracks] I have refollowed you. I have liked your last 19 posts. I have left a comment with three fire emojis and one of those crying-laughing faces that we agreed in 2021 were \"over,\" but I used it anyway because I wanted you to know I was serious. [forced sob] I'm going to be taking a break from the algorithm to reflect. Not a long break. Probably like a Saturday. But still — a break. Please be kind to each other. And, more importantly, please be kind to your follow button."
+        ],
+        coding: [
+          "Hey, everyone. [sighs heavily, rubs eyes] I'm filming this on three hours of sleep, which you can probably tell, because my under-eyes look like two small, expensive handbags. I owe you all an explanation. Last night, I told you on my story that I was going to bed at a reasonable hour. I told you I was doing my new \"soft girl morning routine.\" I lied. [wipes away a fake tear] I stayed up until 3 AM. Coding.",
+          "It started innocently. I was just going to fix \"one tiny bug.\" That's what I told myself. That's what we always tell ourselves. [stares blankly at camera for 3 seconds] But then the bug had a friend. And that friend had a stack trace. And before I knew it, I was on Stack Overflow, on a thread from 2014, where a man named ChadXx69 had posted the only correct answer and then been downvoted into oblivion. I drank four energy drinks. I cried twice. I refactored a function I didn't need to refactor. I am not okay.",
+          "To my followers, to my sleep coach, to the mattress brand that sponsored this month's content — I am so deeply sorry. [voice cracks] I have failed the routine. I have failed the brand. I have failed the soft girl. [forced sob] But I want you to know, in the spirit of accountability, that I did fix the bug. It was a missing semicolon. [stares directly into camera, unblinking] One. Semicolon. I am going to be taking the rest of the day to recover, log off, and reconnect with my circadian rhythm. Please don't @ me. Unless you also know how to center a div. Then please, please, @ me."
+        ]
+      };
+
+      const titles = {
+        leftovers: "Hey guys… we need to talk about the fridge.",
+        text: "Hey guys… about that text.",
+        birthday: "Hey guys… an open letter to my mom.",
+        unfollow: "Hey guys… yes, I unfollowed her.",
+        coding: "Hey guys… I owe my routine an apology."
+      };
+
+      /* ---------- DOM ---------- */
+      const app = document.getElementById("app");
+      const generateBtn = document.getElementById("generate-btn");
+      const sinSelect = document.getElementById("sin-select");
+      const overlay = document.getElementById("overlay");
+      const apologyTextEl = document.getElementById("apology-text");
+      const dramaTitle = document.getElementById("drama-title");
+      const apologyBox = document.getElementById("apology-box");
+      const caret = document.getElementById("caret");
+      const copyBtn = document.getElementById("copy-btn");
+      const restartBtn = document.getElementById("restart-btn");
+      const closeBtn = document.getElementById("close-btn");
+      const toast = document.getElementById("toast");
+
+      /* ---------- STATE ---------- */
+      let typingTimer = null;
+      let currentPlainText = "";
+
+      /* ---------- HELPERS ---------- */
+      const escapeHTML = (str) =>
+        str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+
+      // Wrap [bracketed cues] in styled spans, while keeping safe HTML.
+      const formatWithCues = (text) => {
+        const safe = escapeHTML(text);
+        return safe.replace(
+          /\[([^\]]+)\]/g,
+          '<span class="cue">[$1]</span>'
+        );
+      };
+
+      const buildPlainScript = (key) => apologies[key].join("\n\n");
+
+      /* ---------- TYPEWRITER ---------- */
+      const typeWriter = (fullText, onDone) => {
+        clearTimeout(typingTimer);
+        apologyTextEl.innerHTML = "";
+        caret.classList.remove("is-hidden");
+
+        let i = 0;
+        const len = fullText.length;
+
+        const step = () => {
+          // Speed: fast on letters, slower at punctuation, pause inside cues
+          const slice = fullText.slice(0, i + 1);
+          apologyTextEl.innerHTML = formatWithCues(slice);
+
+          // Auto-scroll to bottom as text appears
+          apologyBox.scrollTop = apologyBox.scrollHeight;
+
+          const ch = fullText.charAt(i);
+          let delay = 18;
+          if (ch === " ") delay = 14;
+          if (ch === ",") delay = 110;
+          if (ch === "." || ch === "?" || ch === "!") delay = 240;
+          if (ch === "\n") delay = 380;
+          if (ch === "]") delay = 220;
+
+          i++;
+          if (i < len) {
+            typingTimer = setTimeout(step, delay);
+          } else {
+            caret.classList.add("is-hidden");
+            if (typeof onDone === "function") onDone();
+          }
+        };
+
+        step();
+      };
+
+      /* ---------- ACTIONS ---------- */
+      const openOverlay = () => {
+        const key = sinSelect.value;
+        const fullText = buildPlainScript(key);
+        currentPlainText = fullText;
+
+        dramaTitle.textContent = titles[key] || "Hey guys… we need to talk.";
+
+        app.classList.add("is-hidden");
+        overlay.classList.add("is-visible");
+
+        // Slight delay so the fade-in feels smooth before typing starts.
+        setTimeout(() => typeWriter(fullText), 450);
+      };
+
+      const closeOverlay = () => {
+        clearTimeout(typingTimer);
+        overlay.classList.remove("is-visible");
+        app.classList.remove("is-hidden");
+        // Reset content shortly after fade-out so it doesn't flash.
+        setTimeout(() => {
+          apologyTextEl.innerHTML = "";
+          caret.classList.remove("is-hidden");
+          apologyBox.scrollTop = 0;
+        }, 600);
+      };
+
+      const showToast = (msg) => {
+        toast.textContent = msg;
+        toast.classList.add("is-visible");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 1800);
+      };
+
+      const copyApology = async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(currentPlainText);
+          } else {
+            // Fallback for non-secure contexts
+            const ta = document.createElement("textarea");
+            ta.value = currentPlainText;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("Copied — now go ruin someone's day");
+        } catch (err) {
+          showToast("Couldn't copy — try selecting manually");
+        }
+      };
+
+      /* ---------- EVENTS ---------- */
+      generateBtn.addEventListener("click", openOverlay);
+      copyBtn.addEventListener("click", copyApology);
+      restartBtn.addEventListener("click", closeOverlay);
+      closeBtn.addEventListener("click", closeOverlay);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && overlay.classList.contains("is-visible")) {
+          closeOverlay();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
