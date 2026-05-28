@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overly Dramatic Apology Generator</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: rgba(19, 24, 36, 0.78);
+      --panel-strong: rgba(17, 22, 34, 0.94);
+      --text: #f7f8ff;
+      --muted: #a8afc2;
+      --accent: #9d7cff;
+      --accent-2: #00f5d4;
+      --accent-3: #ff4ecd;
+      --danger: #ff6b8a;
+      --shadow: 0 28px 90px rgba(0, 0, 0, 0.46);
+      --radius-lg: 30px;
+      --radius-md: 18px;
+      --font: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 18% 16%, rgba(157, 124, 255, 0.28), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(0, 245, 212, 0.18), transparent 32%),
+        radial-gradient(circle at 52% 96%, rgba(255, 78, 205, 0.14), transparent 34%),
+        linear-gradient(145deg, #07090f 0%, #0d111c 52%, #06070c 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    select {
+      font: inherit;
+    }
+
+    .page-shell {
+      position: relative;
+      display: grid;
+      min-height: 100vh;
+      place-items: center;
+      padding: 40px 18px;
+      transition: filter 520ms ease, transform 520ms ease, opacity 520ms ease;
+    }
+
+    .page-shell::before,
+    .page-shell::after {
+      position: fixed;
+      z-index: -1;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      content: "";
+      filter: blur(16px);
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .page-shell::before {
+      top: -140px;
+      left: -120px;
+      background: var(--accent);
+    }
+
+    .page-shell::after {
+      right: -120px;
+      bottom: -140px;
+      background: var(--accent-2);
+    }
+
+    body.overlay-active .page-shell {
+      filter: blur(14px) grayscale(0.92) saturate(0.45) brightness(0.54);
+      transform: scale(1.02);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .generator-card {
+      width: min(100%, 840px);
+      padding: clamp(24px, 5vw, 56px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)),
+        var(--panel);
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(24px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 20px;
+      padding: 8px 12px;
+      border: 1px solid rgba(0, 245, 212, 0.22);
+      border-radius: 999px;
+      color: var(--accent-2);
+      background: rgba(0, 245, 212, 0.07);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 18px var(--accent-2);
+      content: "";
+    }
+
+    header {
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.35rem, 8vw, 5.8rem);
+      line-height: 0.92;
+      letter-spacing: -0.08em;
+      text-wrap: balance;
+    }
+
+    h1 span {
+      display: block;
+      background: linear-gradient(90deg, #fff, #cfbfff 34%, #8cfdf1 67%, #ffd0f4);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 34px rgba(157, 124, 255, 0.16);
+    }
+
+    .subtitle {
+      max-width: 620px;
+      margin: 22px auto 0;
+      color: var(--muted);
+      font-size: clamp(1rem, 2.4vw, 1.22rem);
+      line-height: 1.7;
+    }
+
+    .controls {
+      display: grid;
+      gap: 20px;
+      margin-top: clamp(30px, 6vw, 48px);
+    }
+
+    label {
+      color: #dfe3f6;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .select-wrap {
+      position: relative;
+    }
+
+    .select-wrap::after {
+      position: absolute;
+      top: 50%;
+      right: 20px;
+      width: 10px;
+      height: 10px;
+      border-right: 2px solid var(--accent-2);
+      border-bottom: 2px solid var(--accent-2);
+      content: "";
+      pointer-events: none;
+      transform: translateY(-68%) rotate(45deg);
+      transition: transform 200ms ease;
+    }
+
+    select {
+      width: 100%;
+      min-height: 64px;
+      padding: 0 56px 0 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      background:
+        linear-gradient(135deg, rgba(157, 124, 255, 0.16), rgba(0, 245, 212, 0.07)),
+        #111725;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 34px rgba(0, 0, 0, 0.18);
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+
+    select:hover,
+    select:focus-visible {
+      border-color: rgba(0, 245, 212, 0.6);
+      box-shadow: 0 0 0 4px rgba(0, 245, 212, 0.12), 0 18px 42px rgba(0, 0, 0, 0.26);
+      transform: translateY(-1px);
+    }
+
+    option {
+      color: #111725;
+      background: #f7f8ff;
+    }
+
+    .generate-btn,
+    .copy-btn,
+    .reset-btn {
+      border: 0;
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease, opacity 200ms ease;
+    }
+
+    .generate-btn {
+      min-height: 68px;
+      padding: 0 28px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-3) 54%, var(--accent-2));
+      box-shadow:
+        0 0 24px rgba(157, 124, 255, 0.46),
+        0 0 62px rgba(255, 78, 205, 0.24),
+        0 22px 46px rgba(0, 0, 0, 0.32);
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
+    }
+
+    .generate-btn:hover,
+    .generate-btn:focus-visible,
+    .copy-btn:hover,
+    .copy-btn:focus-visible,
+    .reset-btn:hover,
+    .reset-btn:focus-visible {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .generate-btn:active,
+    .copy-btn:active,
+    .reset-btn:active {
+      transform: translateY(0);
+    }
+
+    .microcopy {
+      margin: 2px 0 0;
+      color: #7f879e;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .drama-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(7, 9, 15, 0.52), rgba(7, 9, 15, 0.92)),
+        radial-gradient(circle at 50% 20%, rgba(157, 124, 255, 0.22), transparent 42%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 520ms ease;
+    }
+
+    .drama-overlay.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .apology-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      width: min(100%, 980px);
+      max-height: min(90vh, 850px);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025)),
+        var(--panel-strong);
+      box-shadow: var(--shadow), 0 0 80px rgba(0, 245, 212, 0.08);
+      backdrop-filter: blur(28px);
+      transform: translateY(16px) scale(0.98);
+      transition: transform 520ms ease;
+    }
+
+    .drama-overlay.is-visible .apology-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .panel-header {
+      padding: clamp(22px, 4vw, 34px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(90deg, rgba(157, 124, 255, 0.14), rgba(0, 245, 212, 0.06));
+    }
+
+    .panel-kicker {
+      margin: 0 0 8px;
+      color: var(--accent-2);
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: clamp(1.45rem, 4.6vw, 2.55rem);
+      letter-spacing: -0.05em;
+      line-height: 1.04;
+    }
+
+    .script-wrap {
+      overflow-y: auto;
+      padding: clamp(22px, 4vw, 38px);
+      scrollbar-color: rgba(0, 245, 212, 0.5) rgba(255, 255, 255, 0.06);
+    }
+
+    .apology-script {
+      min-height: 360px;
+      margin: 0;
+      color: #eef1ff;
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      line-height: 1.82;
+      white-space: pre-wrap;
+    }
+
+    .apology-script::after {
+      display: inline-block;
+      width: 0.58em;
+      height: 1.2em;
+      margin-left: 4px;
+      background: var(--accent-2);
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.7);
+      content: "";
+      vertical-align: -0.2em;
+      animation: blink 900ms steps(2, start) infinite;
+    }
+
+    .apology-script.is-done::after {
+      display: none;
+    }
+
+    .panel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: clamp(18px, 3vw, 26px);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(7, 9, 15, 0.5);
+    }
+
+    .copy-btn,
+    .reset-btn {
+      min-height: 54px;
+      padding: 0 18px;
+      font-size: 0.98rem;
+    }
+
+    .copy-btn {
+      background: linear-gradient(135deg, #20dfc8, #7c5cff);
+      box-shadow: 0 0 28px rgba(0, 245, 212, 0.22);
+    }
+
+    .copy-btn:disabled {
+      cursor: wait;
+      filter: grayscale(0.35);
+      opacity: 0.66;
+      transform: none;
+    }
+
+    .reset-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      padding: 14px 16px;
+      border: 1px solid rgba(0, 245, 212, 0.32);
+      border-radius: 14px;
+      color: var(--text);
+      background: rgba(14, 18, 28, 0.9);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes blink {
+      0%,
+      45% {
+        opacity: 1;
+      }
+      46%,
+      100% {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 24px 14px;
+      }
+
+      .generator-card,
+      .apology-panel {
+        border-radius: 24px;
+      }
+
+      h1 {
+        letter-spacing: -0.065em;
+      }
+
+      select {
+        min-height: 60px;
+        padding-left: 16px;
+        font-size: 0.94rem;
+      }
+
+      .panel-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .apology-script {
+        min-height: 320px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell" id="mainMenu">
+    <section class="generator-card" aria-labelledby="pageTitle">
+      <header>
+        <p class="eyebrow">Publicist panic button</p>
+        <h1 id="pageTitle">The Ultimate <span>Influencer Apology Generator</span></h1>
+        <p class="subtitle">
+          Select your unforgivable tiny mistake and receive a cinematic, sponsor-safe statement
+          suitable for dim lighting, heavy sighing, and a ring light set to remorse.
+        </p>
+      </header>
+
+      <div class="controls">
+        <label for="offenseSelect">What happened, bestie?</label>
+        <div class="select-wrap">
+          <select id="offenseSelect" aria-label="Choose your apology scenario">
+            <option value="leftovers">I ate my roommate's leftovers</option>
+            <option value="text">I didn't reply to a text for 3 days</option>
+            <option value="birthday">I forgot my mom's birthday</option>
+            <option value="instagram">I unfollowed someone on Instagram</option>
+            <option value="coding">I stayed up until 3 AM coding instead of sleeping</option>
+          </select>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" type="button">Generate My Apology</button>
+        <p class="microcopy">Warning: may include excessive accountability, soft piano music, and zero actual legal advice.</p>
+      </div>
+    </section>
+  </main>
+
+  <section class="drama-overlay" id="dramaOverlay" aria-hidden="true" aria-labelledby="overlayTitle">
+    <article class="apology-panel" role="dialog" aria-modal="true">
+      <div class="panel-header">
+        <p class="panel-kicker">Emergency apology script loading</p>
+        <h2 class="panel-title" id="overlayTitle">A Statement From My Notes App</h2>
+      </div>
+
+      <div class="script-wrap" id="scriptWrap">
+        <p class="apology-script" id="apologyScript"></p>
+      </div>
+
+      <div class="panel-actions">
+        <button class="copy-btn" id="copyBtn" type="button" disabled>Copy to Clipboard</button>
+        <button class="reset-btn" id="resetBtn" type="button">Start Over</button>
+      </div>
+    </article>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied with dramatic sincerity.</div>
+
+  <script>
+    const apologyScripts = {
+      leftovers: `Hey everyone. [stares blankly at camera for 3 seconds] I have taken the last several minutes to sit with the gravity of my actions, the fork in my hand, and the unmistakable scent of someone else's sesame noodles. I now understand that what I called "just a quick bite" was, in fact, a betrayal served cold from a Tupperware container with a blue lid. To my roommate, to the refrigerator community, and to anyone who has ever written their name on masking tape: I am deeply, catastrophically sorry.
+
+[sighs heavily] I want to be clear that hunger is not an excuse. Was I vulnerable? Yes. Was the microwave already open? Also yes. But none of that changes the truth, which is that I looked at leftovers that had a future and made them part of my past. I am beginning the difficult work of asking myself why I believed the phrase "they probably forgot about it" could absolve me, when really it was the opening narration of a documentary about poor choices.
+
+Moving forward, I will be replacing the meal, labeling my own food with humility, and entering a season of quiet pantry reflection. [wipes away a fake tear] I do not ask for forgiveness today. I ask only for the chance to show, through coupons, takeout, and emotional maturity, that I can become the kind of person who sees a container that is not mine and simply closes the fridge.`,
+
+      text: `I have been quiet, and that silence has spoken louder than any message I failed to send. [looks down dramatically] Three days ago, a text entered my life. It was kind. It was reasonable. It contained no complicated follow-up questions. And yet I allowed it to sit there, glowing gently, while I told myself I would "reply in a second." That second became a weekend, and that weekend became a character study in avoidance.
+
+[sighs heavily] I know now that leaving someone on delivered is not merely a notification status. It is an emotional weather event. I have read the message preview 47 times, mentally drafted "omg sorry just saw this" in six different fonts, and still somehow chosen cowardice. To the friend who waited, refreshed, and eventually posted a suspiciously specific meme about communication: I hear you, I see you, and I deserved that meme.
+
+From this moment on, I am committing to a healthier relationship with my inbox, my thumbs, and the terrifying intimacy of being reachable. [stares blankly at camera for 3 seconds] I cannot undo the silence, but I can send a reply so sincere it requires paragraph breaks. Please respect my journey as I transition from ghost-adjacent goblin to person who answers texts before the next moon cycle.`,
+
+      birthday: `Mom, and everyone affected by my stunning failure of calendar-based love, I am here today because I forgot a birthday that should have been engraved across my soul in glitter gel pen. [wipes away a fake tear] This was not just a date. This was the annual celebration of the person who taught me how to use a spoon, pronounce "specifically," and survive middle school bangs. Forgetting it was not quirky. It was a historical incident.
+
+[sighs heavily] I have no defense. My phone had reminders. Society had calendars. Every grocery store had suspiciously cheerful balloons. And still, I moved through the day with the confidence of someone who had not forgotten the woman who literally gave me organs. I understand that "time got away from me" is something people say when they miss a dentist appointment, not when they fumble maternal appreciation on a national scale.
+
+I will be making this right with flowers, a call that begins with accountability instead of excuses, and a handwritten card so emotional it may need a content warning. [stares blankly at camera for 3 seconds] Mom, you deserved better than my brain's push notification settings. I love you more than my actions suggested, and I am prepared to overcompensate with brunch, compliments, and tech support for the foreseeable future.`,
+
+      instagram: `Today I need to address something that has caused confusion, pain, and at least one passive-aggressive close friends story. [sighs heavily] I unfollowed someone on Instagram. In the moment, I told myself it was a harmless act of digital housekeeping, but I now recognize that tapping one small button can create a thunderclap across the fragile ecosystem of mutuals, vibes, and who-viewed-my-story analytics.
+
+To the person I unfollowed: I am sorry for the shock, the speculation, and the group chat forensic analysis this may have inspired. [wipes away a fake tear] Please know this was never meant to invalidate your sunsets, iced coffees, mirror selfies, or deeply personal carousel captions about growth. The algorithm placed us at a crossroads, and I handled that crossroads with the emotional subtlety of a dropped phone in a quiet restaurant.
+
+Going forward, I will be more intentional about the social media choices I make with my thumb and my unresolved need for a cleaner feed. [stares blankly at camera for 3 seconds] I cannot promise I will follow every acquaintance forever, but I can promise transparency, compassion, and a 24-hour cooling-off period before any future unfollow that could be interpreted as a declaration of war.`,
+
+      coding: `I owe an apology to my body, my sleep schedule, and every future version of me who has to debug what I wrote at 2:47 AM with the confidence of a caffeinated raccoon. [looks into middle distance] Last night, I said I would fix "one tiny thing." Then the tiny thing opened a portal, the portal contained a refactor, and suddenly birds were singing while I was still arguing with a semicolon.
+
+[sighs heavily] I know productivity is not the same as wellbeing. I know a glowing monitor is not a sunrise replacement. And yet I chose to whisper "almost done" into the darkness until the darkness became morning. To my pillow, my circadian rhythm, and the function I named finalFinalActuallyWorks: you deserved a more stable collaborator. My commit history tells a story, and unfortunately that story has raccoon footprints on it.
+
+I am taking steps to repair the harm: setting a bedtime alarm, respecting the phrase "save it for tomorrow," and refusing to make architectural decisions while my soul is buffering. [wipes away a fake tear] I will continue coding, but I will do so as a person with hydration, boundaries, and the humility to admit that no one should invent a state management pattern after midnight.`
+    };
+
+    const select = document.querySelector("#offenseSelect");
+    const generateBtn = document.querySelector("#generateBtn");
+    const overlay = document.querySelector("#dramaOverlay");
+    const scriptOutput = document.querySelector("#apologyScript");
+    const scriptWrap = document.querySelector("#scriptWrap");
+    const copyBtn = document.querySelector("#copyBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const toast = document.querySelector("#toast");
+
+    let activeScript = "";
+    let typeTimer = null;
+    let toastTimer = null;
+
+    function typeApology(text) {
+      clearTimeout(typeTimer);
+      activeScript = text;
+      scriptOutput.textContent = "";
+      scriptOutput.classList.remove("is-done");
+      copyBtn.disabled = true;
+
+      let index = 0;
+      const typeNextCharacter = () => {
+        scriptOutput.textContent += text.charAt(index);
+        index += 1;
+        scriptWrap.scrollTop = scriptWrap.scrollHeight;
+
+        if (index < text.length) {
+          const currentCharacter = text.charAt(index - 1);
+          const pause = currentCharacter === "." || currentCharacter === "!" || currentCharacter === "?" ? 115 : 18;
+          typeTimer = setTimeout(typeNextCharacter, pause);
+        } else {
+          scriptOutput.classList.add("is-done");
+          copyBtn.disabled = false;
+        }
+      };
+
+      typeNextCharacter();
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("is-visible");
+      toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+    }
+
+    function openOverlay() {
+      document.body.classList.add("overlay-active");
+      overlay.classList.add("is-visible");
+      overlay.setAttribute("aria-hidden", "false");
+      typeApology(apologyScripts[select.value]);
+    }
+
+    function resetPage() {
+      clearTimeout(typeTimer);
+      document.body.classList.remove("overlay-active");
+      overlay.classList.remove("is-visible");
+      overlay.setAttribute("aria-hidden", "true");
+      scriptOutput.textContent = "";
+      scriptOutput.classList.remove("is-done");
+      copyBtn.disabled = true;
+      generateBtn.focus();
+    }
+
+    async function copyApology() {
+      if (!activeScript) {
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(activeScript);
+        showToast("Copied with dramatic sincerity.");
+      } catch (error) {
+        const textArea = document.createElement("textarea");
+        textArea.value = activeScript;
+        textArea.setAttribute("readonly", "");
+        textArea.style.position = "fixed";
+        textArea.style.left = "-9999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textArea);
+        showToast("Copied using emergency clipboard theatrics.");
+      }
+    }
+
+    generateBtn.addEventListener("click", openOverlay);
+    resetBtn.addEventListener("click", resetPage);
+    copyBtn.addEventListener("click", copyApology);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && overlay.classList.contains("is-visible")) {
+        resetPage();
+      }
+    });
+  </script>
+</body>
+</html>
